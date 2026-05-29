@@ -1,306 +1,206 @@
-Se requiere desarrollar una aplicación web tipo Progressive Web App (PWA) capaz de funcionar completamente offline, cuyo objetivo principal será generar y leer códigos QR que contengan información de contacto encriptada.
+Requerimientos de la aplicación
+1. Descripción general
+Se requiere desarrollar una aplicación web tipo PWA que funcione 100% offline. La
+aplicación permitirá generar etiquetas con código QR a partir de información de contacto
+encriptada, imprimirlas en una impresora térmica de etiquetas y posteriormente leerlas para
+desencriptar y mostrar la información.
+La aplicación deberá poder desplegarse gratuitamente en GitHub Pages u otro hosting
+estático compatible.
 
-La aplicación permitirá:
+2. Objetivo
+Permitir que un usuario capture información básica de contacto asociada a una placa
+vehicular, genere un código QR con la información sensible encriptada y pueda imprimir
+una etiqueta física que contenga:
 
-Capturar información de contacto.
-Generar un payload JSON.
-Encriptar la información utilizando una llave configurable por el usuario.
-Generar un código QR a partir de la información encriptada.
-Imprimir etiquetas compatibles con impresoras térmicas.
-Escanear códigos QR.
-Desencriptar la información contenida.
-Mostrar los datos de contacto obtenidos.
+Posteriormente, la aplicación deberá permitir escanear el QR, desencriptar la información y
+mostrar los datos del contacto.
 
-La aplicación deberá ser compatible con despliegues estáticos gratuitos como GitHub Pages y operar completamente del lado del cliente (Frontend Only Architecture).
+3. Menú principal
+La aplicación tendrá tres secciones:
+3. Generar QR con la información encriptada del contacto
+4. Leer y desencriptar la información del QR
 
-2. Objetivo del Sistema
+Consideraciones: la llave para encriptar y desencriptar, tiene que ser
+persistente, esto quiere decir que aunque el usuario cierre la aplicación,
+la contraseña no se perderá, por lo cual tiene que estar guardada con
+cierta redundancia. Usa IdexedDB con una opción para este proposito
 
-Permitir que un usuario genere etiquetas físicas con códigos QR que contengan información sensible de contacto protegida mediante cifrado simétrico.
+Código QR con la información encriptada.
+Número de placa visible en texto plano.
 
-Cada etiqueta deberá contener:
+1. Generar QR
+2. Leer QR
 
-Código QR con información encriptada.
-Número de placa vehicular visible en texto plano.
-Diseño optimizado para impresión térmica.
+4. Generar QR
+Campos del formulario
+El formulario deberá solicitar:
 
-Posteriormente, la aplicación deberá permitir leer el QR, desencriptar la información y mostrar los datos del contacto de manera accesible y accionable.
+Reglas
+La información que se encriptará será únicamente la información de contacto sin la placa,
+estructurada en formato JSON.
+El teléfono ingresado deberá ser de 10 dígitos.
+La aplicación deberá incluir un Toggle Switch para indicar si el teléfono corresponde a:
 
-3. Arquitectura General
-3.1 Tipo de Aplicación
-Aplicación Web SPA (Single Page Application)
-PWA (Progressive Web App)
-100% Client-Side
-Funcionamiento completamente offline
-Sin backend
-Sin dependencias de servidores externos para operación principal
-3.2 Tecnologías Sugeridas
-Frontend
-React / Vue / Svelte (preferentemente React)
-TypeScript
-Vite
-Persistencia
-IndexedDB
-LocalStorage (solo como redundancia secundaria)
-PWA
-Service Workers
-Web App Manifest
-Librerías sugeridas
-QRCode.js / qrcode
-html5-qrcode
-crypto-js o Web Crypto API
-idb (wrapper para IndexedDB)
-4. Funcionalidades Principales
-4.1 Generación de QR
-Formulario de captura
-
-La sección “Generar QR” deberá contener un formulario con los siguientes campos:
-
-Campo	Tipo	Obligatorio
-Nombre	Texto	Sí
-Teléfono	Teléfono	Sí
-Placa Vehicular	Texto	Sí
-Validaciones
-Nombre
-No vacío
-Longitud mínima: 3 caracteres
-Teléfono
-Solo números y caracteres permitidos (+, -, espacios)
-Longitud configurable
-Placa
-Convertir automáticamente a mayúsculas
-Eliminar espacios innecesarios
-4.2 Estructura del Payload
-
-La información deberá convertirse a formato JSON antes de encriptarse.
-
+Dependiendo de la opción seleccionada, la aplicación deberá concatenar automáticamente
+el código de país al teléfono capturado antes de generar el JSON.
 Ejemplo:
+
+El JSON deberá ser encriptado usando la llave configurada en Settings.
+Con la cadena encriptada resultante se generará un código QR.
+La placa deberá mostrarse como texto plano junto al QR en la etiqueta, para facilitar su
+identificación visual sin necesidad de escanear el código.
+3. Settings
+
+Nombre
+Teléfono
+Placa del vehículo
+Selector de país para teléfono mediante Toggle Switch
+
+Estados Unidos: +1
+México: +52
+
 {
-  "name": "Juan Perez",
-  "phone": "6641234567",
-  "plate": "ABC123"
+"nombre": "Juan Pérez",
+"telefono": "+526641234567"
 }
-4.3 Encriptación
-Requerimientos
-Utilizar cifrado simétrico AES-256.
-La llave será configurable desde Settings.
-La llave deberá ser requerida tanto para encriptar como desencriptar.
-El algoritmo debe ejecutarse completamente en el navegador.
-Resultado esperado
 
-El JSON deberá transformarse en:
-
-Texto JSON
-Texto cifrado
-Cadena serializable
-Generación del QR
-Recomendación técnica
-
-Utilizar:
-
-AES-GCM o AES-CBC
-Web Crypto API (preferente)
-IV aleatorio por operación
-4.4 Generación de QR
-
-El contenido del QR será exclusivamente el string encriptado.
-
-El QR deberá:
-
-Tener tamaño configurable
-Ser exportable
-Ser imprimible
-Tener buena tolerancia de lectura
-Mantener compatibilidad con cámaras móviles
-4.5 Diseño de Etiqueta
-
+5. Impresión de etiqueta
+La aplicación deberá permitir imprimir la etiqueta generada en una impresora térmica de
+etiquetas.
 La etiqueta deberá incluir:
 
-Elementos visuales
-Código QR
-Número de placa en texto plano
-Opcionalmente:
-fecha de generación
-identificador interno
-Compatibilidad de impresión
+El tamaño inicial de la etiqueta será de 2 x 3 pulgadas.
+Este tamaño deberá considerarse configurable o fácilmente ajustable en el futuro, ya que
+podría cambiar posteriormente.
+Se deberá contemplar una vista previa antes de imprimir.
 
-La impresión deberá ser compatible con:
+6. Leer QR
+La aplicación deberá contar con una sección para leer códigos QR usando la cámara del
+dispositivo.
+Al leer un QR:
 
-Impresoras térmicas de etiquetas
-Navegadores Chromium
-Impresión mediante window.print()
-Consideraciones
-Optimización para etiquetas pequeñas
-Alto contraste
-Layout responsive para distintos tamaños
-5. Lectura y Desencriptación de QR
-5.1 Escaneo
+Visualización del resultado
+La información desencriptada deberá mostrarse de forma clara:
 
-La sección “Leer QR” deberá:
+El teléfono deberá mostrarse como enlace tipo tel: para permitir llamar directamente
+desde dispositivos compatibles.
+Ejemplo:
+Código QR legible.
+Placa en texto claro.
+Diseño optimizado para impresión térmica.
 
-Acceder a la cámara del dispositivo
-Escanear códigos QR en tiempo real
-Permitir carga de imagen manual
-Detectar automáticamente el contenido
-5.2 Desencriptación
+1. Obtener la cadena encriptada.
+2. Desencriptarla usando la llave configurada.
+3. Convertir el resultado a JSON.
+4. Mostrar la información del contacto.
 
-Al leer el QR:
+Nombre
+Teléfono
 
-Obtener cadena cifrada
-Desencriptar usando la llave configurada
-Convertir resultado nuevamente a JSON
-Mostrar información del contacto
-5.3 Visualización del Resultado
-Información mostrada
-Campo	Comportamiento
-Nombre	Texto
-Teléfono	Link clickeable
-Placa	Texto
-Link Telefónico
+7. Settings
+La sección Settings permitirá configurar la llave o contraseña utilizada para encriptar y
+desencriptar la información.
 
-El teléfono deberá renderizarse utilizando:
+Requerimientos
 
-<a href="tel:6641234567">
+8. Funcionamiento offline
+La aplicación deberá funcionar completamente sin conexión a internet después de su
+primera carga.
+Para ello deberá implementarse como PWA con:
+<a href="tel:+526641234567">+52 664 123 4567</a>
 
-Esto permitirá realizar llamadas directamente desde dispositivos móviles.
+El campo de contraseña deberá ser de tipo password .
+La llave deberá persistir aunque el usuario cierre la aplicación.
+La llave deberá almacenarse localmente.
+Se deberá usar IndexedDB para persistencia.
+La contraseña o llave deberá poder ser actualizada desde Settings.
+Si la contraseña es actualizada, las etiquetas generadas anteriormente podrían dejar de
+funcionar.
+No será necesario mantener compatibilidad con etiquetas generadas con contraseñas
+anteriores.
+En caso de cambio de contraseña, se asume que las etiquetas anteriores serán
+reemplazadas si esto llegara a ocurrir.
+Se recomienda agregar redundancia de almacenamiento, por ejemplo:
+IndexedDB como fuente principal.
+LocalStorage como respaldo secundario.
+Mecanismo de recuperación si una fuente falla.
 
-6. Settings
-6.1 Gestión de Llave de Encriptación
+Service Worker.
+Cache de archivos estáticos.
+Manifest web.
+Soporte para instalación en dispositivo.
+Operación offline para:
+Generar QR.
 
-La sección “Settings” deberá permitir:
+9. Seguridad
+La información de contacto no deberá almacenarse de ninguna forma.
+Consideraciones mínimas:
 
-Crear llave
-Editar llave
-Persistir llave
-Validar llave
-Campo Password
+Nota técnica importante: la llave se guarda localmente para persistencia, por lo cual no
+puede considerarse completamente secreta ante alguien con acceso al dispositivo. Esto
+está aceptado como una decisión de producto.
 
-El input deberá ser:
+10. Criterios de aceptación
+Generar QR
+Encriptar información.
+Leer QR.
+Desencriptar información.
+Consultar Settings.
+Actualizar contraseña o llave.
+Imprimir etiquetas.
 
-<input type="password">
+La información del contacto deberá encriptarse antes de generar el QR.
+La llave no deberá mostrarse en pantalla.
+El input de llave deberá ser tipo password .
+La contraseña o llave podrá actualizarse desde Settings.
+Al actualizar la contraseña, los QR generados con una contraseña anterior podrían no
+poder desencriptarse.
+La aplicación deberá manejar errores cuando:
+No exista llave configurada.
+La llave sea incorrecta.
+El QR no contenga información válida.
+El contenido desencriptado no sea JSON válido.
+El teléfono ingresado no tenga 10 dígitos.
+No se haya seleccionado correctamente el país del teléfono.
 
-para evitar mostrar visualmente la contraseña.
+El usuario puede capturar nombre, teléfono y placa.
+El usuario puede seleccionar si el teléfono es americano +1 o mexicano +52 mediante
+un Toggle Switch.
+El teléfono ingresado debe ser de 10 dígitos.
 
-6.2 Persistencia de la Llave
-Requerimiento Crítico
+Leer QR
 
-La llave deberá persistir incluso si:
+Settings
 
-Se cierra el navegador
-Se reinicia el dispositivo
-Se actualiza la aplicación
-Estrategia de Persistencia
-Principal
-IndexedDB
-Redundancia secundaria
-LocalStorage
-Comportamiento esperado
+Offline
 
-Al iniciar la aplicación:
+11. Recomendaciones técnicas
+La aplicación concatena automáticamente el código de país seleccionado al teléfono.
+La aplicación genera un JSON con la información.
+El JSON se encripta usando la llave configurada.
+Se genera un QR con la cadena encriptada.
+La placa se muestra en texto plano junto al QR.
+La etiqueta puede imprimirse.
+La etiqueta se genera inicialmente en tamaño 2 x 3 pulgadas.
 
-Buscar llave en IndexedDB
-Si no existe:
-buscar en LocalStorage
-Si existe en LocalStorage:
-restaurar automáticamente en IndexedDB
-Seguridad
+El usuario puede escanear un QR desde la cámara.
+La aplicación desencripta el contenido usando la llave configurada.
+La información se muestra correctamente.
+El teléfono aparece como link clickeable para llamar.
+Si la llave es incorrecta, se muestra un error claro.
 
-La llave nunca deberá:
+El usuario puede capturar una llave de encriptación.
+La llave se guarda de forma persistente.
+La llave sigue disponible al cerrar y volver a abrir la aplicación.
+El campo de la llave no muestra el texto en claro.
+El usuario puede actualizar la contraseña o llave.
+Al actualizar la contraseña, se acepta que las etiquetas anteriores puedan dejar de
+funcionar.
 
-enviarse a servidores
-almacenarse remotamente
-registrarse en logs
+La aplicación funciona sin internet después de haber sido cargada o instalada.
+Se puede generar, leer, desencriptar, actualizar Settings e imprimir sin conexión.
 
-Toda operación criptográfica deberá realizarse localmente.
-
-7. Requerimientos Offline
-7.1 Funcionamiento Offline
-
-La aplicación deberá funcionar completamente sin internet después de la primera instalación.
-
-Debe operar offline:
-Generación de QR
-Lectura de QR
-Encriptación
-Desencriptación
-Persistencia
-Impresión
-7.2 PWA
-
-La aplicación deberá:
-
-Ser instalable
-Tener ícono
-Tener splash screen
-Funcionar como app nativa
-Requerimientos PWA
-Service Worker
-
-Cachear:
-
-HTML
-CSS
-JS
-Assets
-Librerías
-Manifest
-
-Debe incluir:
-
-name
-short_name
-theme_color
-background_color
-display standalone
-8. Compatibilidad
-Navegadores Soportados
-Google Chrome
-Microsoft Edge
-Android Chrome
-Safari iOS (limitaciones conocidas)
-9. Requerimientos No Funcionales
-Categoría	Requerimiento
-Seguridad	Cifrado AES-256
-Performance	Operación instantánea
-Offline	100% funcional
-UX	Interfaz simple
-Mantenibilidad	Código modular
-Escalabilidad	Arquitectura desacoplada
-Portabilidad	Compatible con GitHub Pages
-10. Flujo General del Sistema
-Generación
-Usuario captura datos
-Sistema genera JSON
-Sistema encripta JSON
-Sistema genera QR
-Sistema muestra etiqueta
-Usuario imprime etiqueta
-Lectura
-Usuario escanea QR
-Sistema obtiene string cifrado
-Sistema desencripta
-Sistema parsea JSON
-Sistema muestra contacto
-11. Restricciones Técnicas
-No utilizar backend
-No utilizar bases de datos remotas
-No depender de APIs externas
-Todo el procesamiento debe ejecutarse localmente
-12. Posibles Mejoras Futuras
-Historial de etiquetas
-Exportación PDF
-Múltiples perfiles de llaves
-Firma digital
-Expiración de códigos
-Soporte multiusuario
-Plantillas de etiquetas
-Backup local cifrado
-13. Resultado Esperado
-
-Una aplicación web PWA completamente funcional que permita:
-
-Generar códigos QR seguros
-Imprimir etiquetas térmicas
-Escanear y recuperar información
-Operar completamente offline
-Persistir configuración localmente
-Ser desplegada gratuitamente en GitHub Pages
+Frontend: React + Vite.
+PWA: Vite PWA Plugin.
+QR: librería cliente para generar y leer QR.
+Encriptación: Web Crypto API.
